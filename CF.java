@@ -5,33 +5,20 @@ public class CF {
 	public static Map<String, String> comuni = ComuneLoader.caricaComuni("resources/comuni.csv");
 
 	public CF(String nome, String cognome, String data, String sesso, String luogo) {
-		nome = nome.toUpperCase();
-		cognome = cognome.toUpperCase();
-		sesso = sesso.toUpperCase();
-		luogo = luogo.toUpperCase();
-		this.codice = CF(nome, cognome, data, sesso, luogo);
+		String name = name(nome.trim().toUpperCase());
+		String surname = surname(cognome.trim().toUpperCase());
+		String birth = birth(data, sesso.trim().toUpperCase());
+		String place = place(luogo.trim().toUpperCase());
+		this.codice = surname + name + birth + place;
+		this.codice += letter(this.codice);
 	}
 
-	public String toString() {
-		return this.codice;
-	}
 // Codice Fiscale:
 // Cognome Nome Anno Mese Giorno(Femmine +40) Comune Lettera
 // Cognome: 1ª consonante, 2ª cons., 3ª cons. / (1ª vocale)
 // Nome: 1ª consonante, 3ª cons., 4ª cons./1ª cons., 2ª cons / 3ª cons / (1ª vocale)
 // Comune: se straniero, Z+codice del paese
 // Ultima lettera: codice di controllo	
-
-	public String CF(String nome, String cognome, String data, String sesso, String luogo) {
-		String CF = "";
-		String surname = surname(cognome);
-		String name = name(nome);
-		String birth = birth(data, sesso);
-		String place = place(luogo);
-		CF = surname + name + birth + place;
-		CF += letter(CF);
-		return CF;
-	}
 
 	public String surname(String cognome) {
 		String surname = "";
@@ -76,20 +63,20 @@ public class CF {
 		String[] mesi = { "A", "B", "C", "D", "E", "H", "L", "M", "P", "R", "S", "T" };
 		return mesi[month_int - 1];
 	}
-	
+
 	public String place(String luogo) {
-        return comuni.get(luogo);
+		return comuni.get(luogo);
 	}
 
 //	1. convertire i caratteri (pari e dispari) in numeri
 //	2. sommarli e fare %26
 //	3. convertire il numero in lettera
 	public String letter(String CF) {
-		int[] nDispari = { 1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24,
-				23 };
+		int[] nDispari = { 1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18,
+				20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23 };
 		int somma = 0;
 		boolean dispari = true;
-		int n = 0;
+		int n = 0;		// il valore numerico di ogni lettera
 		for (char c : CF.toCharArray()) {
 			if (c < 60) {
 				n = (int) (c - '0');
@@ -132,5 +119,9 @@ public class CF {
 			consonante = false;
 		}
 		return consonante;
+	}
+
+	public String toString() {
+		return this.codice;
 	}
 }
